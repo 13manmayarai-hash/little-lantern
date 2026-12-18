@@ -7,3 +7,5 @@ score_dry.wav
 __pycache__/
 realism/assets/
 realism/*.png
+jewellery/assets/
+jewellery/final/

@@ -78,3 +78,24 @@ The HDRI and wood textures are CC0 from [Poly Haven](https://polyhaven.com). The
 ## For Claude Code sessions
 
 `.claude/skills/blender-production/SKILL.md` records the verified workflow: runtime, asset sources, realism checklist, render QA process, measured timings and YouTube delivery spec.
+
+## Jewellery-store reconstruction test (`jewellery/`)
+
+A test for dramatised true-crime reconstructions: a generic 1980s-style jewellery showroom during a fake "raid". It has three shots: a wide view from the entrance, a top-down floor plan with numbered position markers, and a close-up at a gold counter. There are no real store names, logos or likenesses. The figures are faceless mannequins, and positions are placeholders to be replaced with the channel's research.
+
+- `style.json`: the colour palette (placeholder) that every shot reads from. Swap in the channel's hex colours.
+- `build_store.py`: builds and renders the scene: real-scale room, sun through the shopfront, light haze, textured surfaces, period props.
+- `overlay.py`: adds the "DRAMATISED RECONSTRUCTION" tag and the plan-view legend in the palette colours.
+- `fetch_assets.sh`: downloads the CC0 Poly Haven textures and HDRI.
+
+```bash
+jewellery/fetch_assets.sh
+```
+
+```bash
+python3 jewellery/build_store.py -- --out jewellery/renders --samples 128 --save-blend jewellery/store.blend
+```
+
+```bash
+python3 jewellery/overlay.py jewellery/renders jewellery/final
+```

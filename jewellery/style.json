@@ -1,0 +1,14 @@
+{
+  "_note": "PLACEHOLDER palette. Replace these hex values with the channel's brand colours; every shot reads from this file.",
+  "accent": "#E63946",
+  "secondary": "#F4B942",
+  "text": "#FFFFFF",
+  "wall": "#C8C4A6",
+  "officer_suit": "#B49A70",
+  "staff_shirt": "#E9E6DF",
+  "staff_trousers": "#2E2F33",
+  "mannequin_skin": "#8A8580",
+  "velvet": "#5A0F1C",
+  "tube_light": "#EAF4FF",
+  "display_light": "#FFE2B0"
+}
