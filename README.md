@@ -58,3 +58,23 @@ python3 build_scene.py -- --frames none --save-blend little_lantern.blend
 ## Notes
 
 Denoising is turned on automatically when the Blender build includes OpenImageDenoise, as official builds and the `bpy` module do. Ubuntu's apt package (Blender 4.0) lacks it. On such a build, set `VIDEO_DENOISE=1` to apply a light denoise during the encode instead.
+
+## Realistic product shot (`realism/`)
+
+![Ceramic mug on a wooden table, rendered in Blender 5.3.1](realism/mug_1080p.jpg)
+
+A reference scene for realistic modelling: a glazed ceramic mug of coffee on a wooden table, with coffee beans. Each technique is tagged `[REALISM n]` in `realism/build_mug.py`: real-world scale, bevelled edges, lathe-profile modelling, roughness variation with a clear coat, PBR textures, HDRI lighting, an 85 mm f/4 camera, and AgX with denoising.
+
+```bash
+realism/fetch_assets.sh
+```
+
+```bash
+python3 realism/build_mug.py -- --out mug.png --samples 256 --save-blend mug.blend
+```
+
+The HDRI and wood textures are CC0 from [Poly Haven](https://polyhaven.com). The saved `.blend` has them packed inside, so it opens on any machine.
+
+## For Claude Code sessions
+
+`.claude/skills/blender-production/SKILL.md` records the verified workflow: runtime, asset sources, realism checklist, render QA process, measured timings and YouTube delivery spec.

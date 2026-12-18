@@ -5,3 +5,5 @@ score.wav
 score_dry.wav
 *.mp4
 __pycache__/
+realism/assets/
+realism/*.png
