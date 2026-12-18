@@ -1,6 +1,6 @@
 # Little Lantern
 
-A 20-second animated short made entirely in code with Blender (Cycles) and an original synthesized score.
+A 20-second animated short made entirely in code with **Blender 5.3.1** (Cycles, OpenImageDenoise) and an original synthesized score.
 
 At dusk, a small lantern robot hops across a field to a wilted sprout. It leans in and shines its lantern brighter. The sprout straightens, grows, and blooms into a glowing flower that releases fireflies into the night sky.
 
@@ -19,34 +19,42 @@ At dusk, a small lantern robot hops across a field to a wilted sprout. It leans 
 
 ## Render on GitHub
 
-Go to **Actions → Render film → Run workflow**. You can set the samples and resolution. The workflow also runs on pushes that change the scene, score or pipeline. When it finishes, download the `little-lantern` artifact from the run page.
-
-At the default 960×540 and 48 samples, a 4-core CPU machine took about 17 s per frame, so about 2¼ hours for all 480 frames. The job timeout is 350 minutes.
+Go to **Actions → Render film → Run workflow**. You can set the samples and resolution. The workflow also runs on pushes that change the scene, score or pipeline; a newer push cancels a render already running. It installs Blender 5.3.1 as the `bpy` Python module from PyPI. When it finishes, download the `little-lantern` artifact from the run page.
 
 ## Render locally
 
-Requires Blender 4.0+, ffmpeg, and Python 3 with numpy.
+Requires Python 3.13, ffmpeg, and Blender 5.3.1 as a Python module:
+
+```bash
+python3 -m pip install bpy==5.3.1 numpy
+```
 
 ```bash
 ./make_film.sh
 ```
 
 ```bash
-SAMPLES=128 RES=1920x1080 ./make_film.sh
+SAMPLES=64 RES=1920x1080 ./make_film.sh
+```
+
+To use an installed Blender application (4.0 or newer) instead of the module:
+
+```bash
+USE_BLENDER_APP=1 ./make_film.sh
 ```
 
 Rendering can be resumed: frames already in `renders/` are skipped. To render a few test frames:
 
 ```bash
-blender -b -P build_scene.py -- --out test --frames 60,180,360 --samples 32
+python3 build_scene.py -- --out test --frames 60,180,360 --samples 32
 ```
 
 To open the scene in Blender without rendering:
 
 ```bash
-blender -b -P build_scene.py -- --frames none --save-blend little_lantern.blend
+python3 build_scene.py -- --frames none --save-blend little_lantern.blend
 ```
 
 ## Notes
 
-Ubuntu's Blender package is built without the OpenImageDenoise denoiser, so `make_film.sh` applies a light temporal denoise (`hqdn3d`) during the encode. With an official Blender build from blender.org, you can enable `use_denoising` in `build_scene.py` instead.
+Denoising is turned on automatically when the Blender build includes OpenImageDenoise, as official builds and the `bpy` module do. Ubuntu's apt package (Blender 4.0) lacks it. On such a build, set `VIDEO_DENOISE=1` to apply a light denoise during the encode instead.

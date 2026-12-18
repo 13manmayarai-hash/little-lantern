@@ -4,13 +4,17 @@ on:
   workflow_dispatch:
     inputs:
       samples:
-        description: "Cycles samples per pixel"
-        default: "48"
+        description: "Cycles samples per pixel (denoised)"
+        default: "32"
       resolution:
         description: "WIDTHxHEIGHT"
         default: "960x540"
   push:
-    paths: ["build_scene.py", "score.py", "make_film.sh"]
+    paths: ["build_scene.py", "score.py", "make_film.sh", ".github/workflows/render.yml"]
+
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   render:
@@ -18,13 +22,20 @@ jobs:
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
-      - name: Install Blender, ffmpeg and numpy
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Blender 5.3.1 (bpy), numpy and ffmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg python3-numpy
+          sudo apt-get install -y ffmpeg libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libxxf86vm1 libxfixes3
+          python -m pip install --upgrade pip
+          python -m pip install bpy==5.3.1 numpy
+          python -c "import bpy; print('Blender', bpy.app.version_string)"
       - name: Render
         env:
-          SAMPLES: ${{ github.event.inputs.samples || '48' }}
+          PYTHON: python
+          SAMPLES: ${{ github.event.inputs.samples || '32' }}
           RES: ${{ github.event.inputs.resolution || '960x540' }}
         run: ./make_film.sh
       - uses: actions/upload-artifact@v4

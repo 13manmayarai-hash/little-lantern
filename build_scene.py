@@ -6,7 +6,8 @@ It leans in and shines its lantern brighter. The sprout straightens, grows,
 and blooms into a glowing flower that releases fireflies into the night sky.
 
 Usage:
-  blender -b -P build_scene.py -- --out renders/ [--frames 1-480] [--samples 32] [--res 960x540]
+  python3 build_scene.py -- --out renders/ [--frames 1-480] [--samples 32] [--res 960x540]   (bpy 5.3.1 module)
+  blender -b -P build_scene.py -- --out renders/ ...                                         (Blender app, 4.0+)
 """
 import bpy, math, random, sys, os
 from mathutils import Vector
@@ -34,7 +35,8 @@ scene.render.fps = FPS
 # ------------------------------------------------------------------ helpers
 def mat_principled(name, color, rough=0.5, metal=0.0, emit=None, emit_strength=0.0):
     m = bpy.data.materials.new(name)
-    m.use_nodes = True
+    if bpy.app.version < (5, 0, 0):   # node trees are always on from 5.0
+        m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*color, 1)
     b.inputs["Roughness"].default_value = rough
@@ -95,7 +97,8 @@ def interp_keys(obj, path, keys, index=-1):
 # ------------------------------------------------------------------ world: dusk gradient + stars
 world = bpy.data.worlds.new("Dusk")
 scene.world = world
-world.use_nodes = True
+if bpy.app.version < (5, 0, 0):
+    world.use_nodes = True
 wn, wl = world.node_tree.nodes, world.node_tree.links
 wn.clear()
 out = wn.new("ShaderNodeOutputWorld")
@@ -340,7 +343,16 @@ scene.cycles.device = "CPU"
 scene.cycles.samples = SAMPLES
 scene.cycles.use_adaptive_sampling = True
 scene.cycles.adaptive_threshold = 0.03
-scene.cycles.use_denoising = False  # Ubuntu build ships without OIDN
+# Official builds (4.x/5.x from blender.org or PyPI bpy) ship OpenImageDenoise;
+# Ubuntu's apt package does not, so fall back to no denoiser there.
+try:
+    import _cycles
+    HAS_OIDN = bool(getattr(_cycles, "with_openimagedenoise", False))
+except ImportError:
+    HAS_OIDN = False
+scene.cycles.use_denoising = HAS_OIDN
+if HAS_OIDN:
+    scene.cycles.denoiser = "OPENIMAGEDENOISE"
 scene.cycles.max_bounces = 4
 scene.cycles.diffuse_bounces = 2
 scene.cycles.glossy_bounces = 2
@@ -350,7 +362,11 @@ scene.cycles.sample_clamp_indirect = 5.0
 r.use_motion_blur = True
 r.motion_blur_shutter = 0.4
 scene.view_settings.view_transform = "AgX"
-scene.view_settings.look = "AgX - Medium High Contrast"
+looks = {i.identifier for i in scene.view_settings.bl_rna.properties["look"].enum_items}
+for name in ("AgX - Medium High Contrast", "Medium High Contrast"):
+    if name in looks:
+        scene.view_settings.look = name
+        break
 r.image_settings.file_format = "PNG"
 r.filepath = OUT + "frame_"
 r.use_overwrite = False       # makes the render resumable
