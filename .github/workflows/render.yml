@@ -1,0 +1,35 @@
+name: Render film
+
+on:
+  workflow_dispatch:
+    inputs:
+      samples:
+        description: "Cycles samples per pixel"
+        default: "48"
+      resolution:
+        description: "WIDTHxHEIGHT"
+        default: "960x540"
+  push:
+    paths: ["build_scene.py", "score.py", "make_film.sh"]
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender, ffmpeg and numpy
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg python3-numpy
+      - name: Render
+        env:
+          SAMPLES: ${{ github.event.inputs.samples || '48' }}
+          RES: ${{ github.event.inputs.resolution || '960x540' }}
+        run: ./make_film.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: little-lantern
+          path: |
+            little_lantern.mp4
+            little_lantern.blend

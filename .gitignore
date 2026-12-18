@@ -1,0 +1,7 @@
+renders/
+*.blend
+*.blend1
+score.wav
+score_dry.wav
+*.mp4
+__pycache__/
