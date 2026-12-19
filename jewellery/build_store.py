@@ -368,7 +368,7 @@ SAFARI = (col("officer_suit")[:3], [c * 0.8 for c in col("officer_suit")[:3]])  
 SHIRT = lambda shirt: (shirt, [c * 0.15 for c in col("staff_trousers")[:3]])
 figure("Officer_1", (0.2, 0.9), (0.2, 2.0), "officer", "point", outfit="male_elegantsuit01", hair="short04", targets={HEAVY: 0.3})
 figure("Officer_2", (-1.95, 0.6), (-2.6, 0.6), "officer", "reach", outfit="male_casualsuit01", tint=SAFARI, hair="short01", skin_mix=0.85)
-figure("Officer_3", (2.7, 1.55), (3.3, 2.2), "officer", "hold", outfit="male_elegantsuit01", hair="short03", targets={OLD: 0.4})
+figure("Officer_3", (3.4, 1.45), (3.45, 2.45), "officer", "hold", outfit="male_elegantsuit01", hair="short03", targets={OLD: 0.4})
 figure("Officer_4", (0.0, -2.3), (0.0, 0.5), "officer", "hands_front", outfit="male_casualsuit01", tint=SAFARI, hair="short02", targets={HEAVY: 0.5})
 STAFF = [dict(outfit="male_casualsuit01", tint=SHIRT(col("staff_shirt")[:3]), hair="short02", skin_mix=0.7, shoes="shoes01"),
          dict(outfit="male_casualsuit03", tint=SHIRT((0.48, 0.55, 0.62)), waist_offset=-0.09, hair="short04", skin_mix=0.9, targets={OLD: 0.6}),
@@ -380,7 +380,7 @@ for i, y in enumerate([-1.2, -0.6, 0.0, 0.6, 1.2]):
 
 # ------------------------------------------------------------------ plan-view markers (only rendered in the plan shot)
 markers = []
-LABEL_OFFSET = {"Officer_3": (0.6, -0.55)}
+LABEL_OFFSET = {"Officer_3": (0.0, -0.75)}
 for idx, (root, role) in enumerate(figures, start=1):
     bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.33, depth=0.01,
                                         location=(root.location.x, root.location.y, 0.006))
@@ -442,7 +442,7 @@ for shot in SHOTS:
     haze.hide_render = is_plan
     ceiling.hide_render = is_plan
     for o in bpy.data.objects:          # plan view: tube fittings would block the top-down view
-        if o.name.startswith(("TubeLight", "TubeFitting")): o.hide_render = is_plan
+        if o.name.startswith(("TubeLight", "TubeFitting", "Fan")): o.hide_render = is_plan
     scene.camera = CAMS[shot]
     r.filepath = OUT + f"{shot}.png"
     bpy.ops.render.render(write_still=True)
