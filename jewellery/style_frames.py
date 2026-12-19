@@ -1,6 +1,6 @@
 """Renders the jewellery-store scene in alternative visual styles, for picking a channel look.
 
-  python3 style_frames.py -- --blend store.blend --style diorama|noir --out frame.png [--samples 64] [--pct 50]
+  python3 style_frames.py -- --blend store.blend --style diorama|noir [--cam wide|lineup|detail] --out frame.png [--samples 64] [--pct 50]
 
 diorama: isometric cut-away miniature: bright, clean, soft shadows, outlines, tilt-shift blur.
 noir:    cinematic crime-thriller still: dark room, hard cold light through the shopfront, heavy haze.
@@ -82,8 +82,8 @@ elif STYLE == "noir":
     for n in haze:
         if n.type == "PRINCIPLED_VOLUME": n.inputs["Density"].default_value = 0.03
     scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.25
-    scene.camera = scene.objects["Cam_Wide"]
-    scene.camera.data.lens = 32
+    scene.camera = scene.objects["Cam_" + arg("--cam", "wide").capitalize()]
+    if arg("--cam", "wide") == "wide": scene.camera.data.lens = 32
     scene.view_settings.exposure = 0.4
     looks = {i.identifier for i in scene.view_settings.bl_rna.properties["look"].enum_items}
     for name in ("AgX - High Contrast", "High Contrast"):

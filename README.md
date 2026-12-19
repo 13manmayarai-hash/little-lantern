@@ -81,10 +81,12 @@ The HDRI and wood textures are CC0 from [Poly Haven](https://polyhaven.com). The
 
 ## Jewellery-store reconstruction test (`jewellery/`)
 
-A test for dramatised true-crime reconstructions: a generic 1980s-style jewellery showroom during a fake "raid". It has three shots: a wide view from the entrance, a top-down floor plan with numbered position markers, and a close-up at a gold counter. There are no real store names, logos or likenesses. The figures are faceless mannequins, and positions are placeholders to be replaced with the channel's research.
+A test for dramatised true-crime reconstructions: a generic 1980s-style jewellery showroom during a fake "raid". It has four shots: a wide view from the entrance, the staff line-up, a close-up at a gold counter, and a top-down floor plan with numbered position markers. The chosen look is **noir** (`style_frames.py --style noir`): a dark room, hard cold light through the shopfront and haze. There are no real store names, logos or likenesses. The figures are generic MakeHuman bodies (or faceless mannequins with `--figures mannequin`), and positions are placeholders to be replaced with the channel's research.
 
 - `style.json`: the colour palette (placeholder) that every shot reads from. Swap in the channel's hex colours.
 - `build_store.py`: builds and renders the scene: real-scale room, sun through the shopfront, light haze, textured surfaces, period props.
+- `mh_human.py`: builds posable human figures from MakeHuman 1.1 data (body shape, rig, skin, clothes, hair, eyes), with clothes recoloured from the palette.
+- `style_frames.py`: relights a saved `store.blend` in the noir or diorama look, from the `wide`, `lineup` or `detail` camera.
 - `overlay.py`: adds the "DRAMATISED RECONSTRUCTION" tag and the plan-view legend in the palette colours.
 - `fetch_assets.sh`: downloads the CC0 Poly Haven textures and HDRI.
 
@@ -97,5 +99,11 @@ python3 jewellery/build_store.py -- --out jewellery/renders --samples 128 --save
 ```
 
 ```bash
+python3 jewellery/style_frames.py -- --blend jewellery/store.blend --style noir --cam lineup --out jewellery/renders/lineup.png --pct 100 --samples 96
+```
+
+```bash
 python3 jewellery/overlay.py jewellery/renders jewellery/final
 ```
+
+**MakeHuman data** is not in this repo. `mh_human.py` reads it from `MH_DATA` (default `/home/user/mhdata/x/usr/share/makehuman/data`). Get it from the Debian/Ubuntu `makehuman-data` package and unpack it with `dpkg-deb -x`. That package marks the data AGPL-3. Check the licence before commercial use of renders made with it.

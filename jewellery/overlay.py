@@ -28,7 +28,7 @@ def legend():
             f"drawbox=x=70:y={y + 64}:w=26:h=26:color={hexc('secondary')}:t=fill,"
             f"drawtext=fontfile={FONT}:text='5-9  Store staff':x=112:y={y + 64}:fontsize=26:fontcolor={hexc('text')}")
 
-for shot in ("wide", "plan", "detail"):
+for shot in ("wide", "lineup", "detail", "plan"):
     src = os.path.join(SRC, f"{shot}.png")
     if not os.path.exists(src): continue
     vf = tag() + ("," + legend() if shot == "plan" else "")

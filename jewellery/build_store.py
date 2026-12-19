@@ -1,7 +1,8 @@
 """
 TEST SCENE: dramatised reconstruction of a fake "CBI raid" inside a 1980s-style jewellery showroom.
 
-Generic showroom (no real store name, logo or person's likeness). Figures are faceless mannequins.
+Generic showroom (no real store name, logo or person's likeness). Figures are generic MakeHuman bodies
+(--figures human, the default; no real person's likeness) or faceless mannequins (--figures mannequin).
 Positions and actions are illustrative placeholders, to be replaced with the channel's own research.
 Colours come from style.json (placeholder palette until the channel's brand colours are supplied).
 
@@ -338,13 +339,44 @@ def mannequin(name, loc, face, role, pose="stand"):
     figures.append((root, role))
     return root
 
+FIGURES = arg("--figures", "human")   # human = MakeHuman figures (needs MH_DATA), mannequin = faceless dolls
+
+class _Root:   # gives Human figures the same .name/.location interface the plan markers use
+    def __init__(self, h, name): self.h, self.name = h, name
+    @property
+    def location(self): return self.h.rig.location
+
+def figure(name, loc, face, role, pose="stand", **kw):
+    if FIGURES != "human":
+        return mannequin(name, loc, face, role, pose)
+    import mh_human
+    h = mh_human.Human(name, coll=coll, **kw)
+    h.place(loc, face)
+    h.pose(mh_human.POSES[pose])
+    if pose == "hold":   # briefcase carried in front, in the figure's own space
+        case = box("Briefcase", (0, 0.36, h.min_z + 1.0), (0.42, 0.11, 0.3), M["leather"], bevel=0.01, parent=h.rig)
+    figures.append((_Root(h, name), role))
+    return h
+
+if FIGURES == "human":
+    sys.path.insert(0, HERE)
+
 # illustrative placement only: 4 "officers", 5 staff lined up along the right counter
-mannequin("Officer_1", (0.2, 0.9), (0.2, 2.0), "officer", "point")       # at the back counter
-mannequin("Officer_2", (-1.95, 0.6), (-2.6, 0.6), "officer", "reach")    # searching the left counter
-mannequin("Officer_3", (2.7, 1.55), (3.3, 2.2), "officer", "hold")        # at the safe with a briefcase
-mannequin("Officer_4", (0.0, -2.3), (0.0, 0.5), "officer", "hands_front") # guarding the entrance
+OLD = "macrodetails/universal-male-old-minmuscle-averageweight"
+HEAVY = "macrodetails/universal-male-old-maxmuscle-averageweight"
+SAFARI = (col("officer_suit")[:3], [c * 0.8 for c in col("officer_suit")[:3]])     # 1980s safari suit
+SHIRT = lambda shirt: (shirt, [c * 0.15 for c in col("staff_trousers")[:3]])
+figure("Officer_1", (0.2, 0.9), (0.2, 2.0), "officer", "point", outfit="male_elegantsuit01", hair="short04", targets={HEAVY: 0.3})
+figure("Officer_2", (-1.95, 0.6), (-2.6, 0.6), "officer", "reach", outfit="male_casualsuit01", tint=SAFARI, hair="short01", skin_mix=0.85)
+figure("Officer_3", (2.7, 1.55), (3.3, 2.2), "officer", "hold", outfit="male_elegantsuit01", hair="short03", targets={OLD: 0.4})
+figure("Officer_4", (0.0, -2.3), (0.0, 0.5), "officer", "hands_front", outfit="male_casualsuit01", tint=SAFARI, hair="short02", targets={HEAVY: 0.5})
+STAFF = [dict(outfit="male_casualsuit01", tint=SHIRT(col("staff_shirt")[:3]), hair="short02", skin_mix=0.7, shoes="shoes01"),
+         dict(outfit="male_casualsuit03", tint=SHIRT((0.48, 0.55, 0.62)), waist_offset=-0.09, hair="short04", skin_mix=0.9, targets={OLD: 0.6}),
+         dict(outfit="male_casualsuit01", tint=SHIRT((0.62, 0.6, 0.5)), hair="short01", skin_mix=0.8, shoes="shoes01"),
+         dict(outfit="male_casualsuit01", tint=SHIRT(col("staff_shirt")[:3]), hair="short03", skin_mix=0.75, targets={HEAVY: 0.3}),
+         dict(outfit="male_casualsuit03", tint=SHIRT((0.7, 0.68, 0.62)), waist_offset=-0.09, hair="short02", skin_mix=0.95, targets={OLD: 0.3})]
 for i, y in enumerate([-1.2, -0.6, 0.0, 0.6, 1.2]):
-    mannequin(f"Staff_{i + 1}", (1.95, y), (0.0, y), "staff", "stand")
+    figure(f"Staff_{i + 1}", (1.95, y), (0.0, y), "staff", "stand", **STAFF[i])
 
 # ------------------------------------------------------------------ plan-view markers (only rendered in the plan shot)
 markers = []
@@ -378,6 +410,7 @@ def camera(name, loc, target, lens=35, ortho=None, fstop=None, focus=None):
 CAMS = {
     "wide": camera("Cam_Wide", (-3.45, -2.6, 1.5), (0.6, 1.2, 1.05), lens=26, fstop=4.0, focus=(0.2, 0.9, 1.3)),
     "plan": camera("Cam_Plan", (0, 0.1, 12), (0, 0.1, 0), ortho=8.6),
+    "lineup": camera("Cam_Lineup", (-0.75, -2.0, 1.6), (1.95, 0.2, 1.35), lens=40, fstop=2.8, focus=(1.95, -1.2, 1.5)),
     "detail": camera("Cam_Detail", (-3.25, 1.55, 1.32), (-2.3, 0.45, 1.0), lens=35, fstop=2.8, focus=(-2.55, 0.62, 0.9)),
 }
 
